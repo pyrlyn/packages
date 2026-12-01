@@ -7,6 +7,17 @@ plugins {
 }
 
 configure<KotlinMultiplatformExtension> {
+    // skikoMain: code for the platforms Compose draws with Skiko (desktop, web, iOS), where Android differs.
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("skiko") {
+                withJvm()
+                withWasmJs()
+                withIos()
+            }
+        }
+    }
     sourceSets {
         commonMain.dependencies {
             api(compose.runtime)

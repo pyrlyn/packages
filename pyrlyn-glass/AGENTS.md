@@ -14,4 +14,6 @@ Module `:glass`, package `pyrlyn.glass`; consumers `includeBuild` this directory
 - A control is a real control: reachable by keyboard, with a focus ring, named for screen readers.
 - Test tags and other per-use modifiers arrive through `modifier` parameters, never as a `tag` string.
 
-Gate: `./gradlew check` (compile for jvm and wasmJs, the jvm tests, ktlint, detekt).
+Gate: `./gradlew check` (compile for jvm, wasmJs, Android and iOS, the jvm tests, ktlint, detekt). The Android target
+needs an Android SDK (`ANDROID_HOME`, from mise's `android-sdk`) with its licenses accepted; its SDK levels are in
+`gradle.properties`. Code that differs on Android goes in `skikoMain` (jvm, wasmJs, iOS) and `androidMain`.

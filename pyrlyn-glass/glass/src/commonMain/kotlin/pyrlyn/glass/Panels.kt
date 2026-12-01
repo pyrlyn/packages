@@ -59,11 +59,17 @@ fun Sheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, scrimColor = LocalGlass.current.scrim),
-    ) {
-        Box(Modifier.fillMaxSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } }.padding(top = SHEET_TOP), contentAlignment = Alignment.TopCenter) {
+    val scrim = LocalGlass.current.scrim
+    Dialog(onDismissRequest = onDismiss, properties = sheetDialogProperties(scrim)) {
+        val ownScrim = if (dialogDrawsScrim) Modifier else Modifier.background(scrim)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(ownScrim)
+                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
+                .padding(top = SHEET_TOP),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             Column(
                 modifier
                     .padding(horizontal = 16.dp)

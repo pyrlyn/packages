@@ -51,6 +51,16 @@ jobs:
         with:
           working_directory: packages
 
+      # pyrlyn-glass's Android target. AGP only downloads missing SDK packages when their licences are already
+      # accepted, and cmdline-tools 23 no longer accepts them with `sdkmanager --licenses`; installing a package by
+      # name does. The platform follows pyrlyn.android.compileSdk (AGP names API N's platform android-N.0), the build
+      # tools are the AGP 9.5 default.
+      - name: Install the Android SDK packages
+        working-directory: packages
+        run: |
+          compile_sdk=$(sed -n 's/^pyrlyn.android.compileSdk=//p' pyrlyn-glass/gradle.properties)
+          sdkmanager "platforms;android-$compile_sdk.0" "build-tools;36.0.0" > /dev/null
+
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Cache the Kotlin/Native toolchain
