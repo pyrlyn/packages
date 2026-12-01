@@ -51,6 +51,11 @@ jobs:
         with:
           working_directory: packages
 
+      # pyrlyn-glass's Android target: AGP downloads the SDK platform it compiles against, which needs the
+      # licenses accepted. `yes` stops on SIGPIPE once sdkmanager is done, hence `|| true`.
+      - name: Accept the Android SDK licenses
+        run: (yes || true) | sdkmanager --licenses > /dev/null
+
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Cache the Kotlin/Native toolchain

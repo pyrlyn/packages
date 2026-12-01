@@ -1,6 +1,6 @@
 # pyrlyn-glass
 
-Glass components for Compose Multiplatform, for jvm and wasmJs: panes over a soft wallpaper with a lit edge, buttons,
+Glass components for Compose Multiplatform, for jvm, wasmJs, Android and iOS (iosArm64, iosSimulatorArm64): panes over a soft wallpaper with a lit edge, buttons,
 a segmented control, a search field, badges, a modal sheet, a floating status bar, list rows, tiles, cards, a hero
 panel, and a sidebar and toolbar to hold them. No business logic: every word, colour and action comes from the caller.
 

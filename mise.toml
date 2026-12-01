@@ -6,3 +6,4 @@ java = "temurin-21" # runs Gradle and the Kotlin/Native compiler
 python = "3.15.2" # runs Conan
 uv = "0.13.9" # installs Conan into the Python above
 conan = "2.33.0" # the version pyrlyn-kit's conan.lock files were made with
+android-sdk = "23.0" # command-line tools for pyrlyn-glass's Android target; sets ANDROID_HOME
