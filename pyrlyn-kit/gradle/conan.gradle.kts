@@ -6,6 +6,8 @@
 // The module sets `conanTargets` (the K/N targets to install for) and `kotlinVersion` before applying this; task
 // `conanInstall<Target>` deploys each library to `build/conan/<target>/direct_deploy/<package>/{include,lib}`.
 import java.util.Properties
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 
 val profiles = rootProject.layout.projectDirectory.dir("conan")
 
@@ -42,6 +44,18 @@ fun konanMingw(): Map<String, String> {
     )
 }
 
+// Conan's cache is not safe for concurrent installs: two `conan install` runs that fetch the same recipe at once fail
+// with "Reference ... already exists". Gradle runs tasks in parallel (also within a project, with the configuration
+// cache), so every conanInstall task of every module shares this service and they run one at a time.
+abstract class ConanCache : BuildService<BuildServiceParameters.None>
+
+/** How many conan installs may run at once across the build. */
+val conanConcurrency = 1
+val conanCache =
+    gradle.sharedServices.registerIfAbsent("conanCache", ConanCache::class) {
+        maxParallelUsages.set(conanConcurrency)
+    }
+
 // Conan wants a profile for the machine it runs on; nothing is built for it, so the host's own target profile does.
 val buildProfile = if (os.startsWith("Windows")) "mingwX64.profile" else "macosArm64.profile"
 
@@ -51,6 +65,7 @@ for (target in targets) {
         val profile = profiles.file("$target.profile")
         inputs.files(file("conanfile.txt"), file("conan.lock"), profile)
         outputs.dir(out)
+        usesService(conanCache)
         if (target in built) environment(konanMingw())
         commandLine(
             "conan",
