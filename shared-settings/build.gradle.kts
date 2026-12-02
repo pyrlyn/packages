@@ -1,5 +1,7 @@
 plugins { `kotlin-dsl` }
 
+val consumerPlugins = configurations.create("consumerPlugins")
+
 dependencies {
     // compileOnly: the consumer's own Kotlin plugin (same version) is used at runtime.
     compileOnly(libs.kotlin.gradle.plugin)
@@ -7,6 +9,23 @@ dependencies {
     implementation(libs.detekt.gradle.plugin)
     // compileOnly: the consumer declares these plugins (with versions) itself; only their API types are compiled against.
     compileOnly(libs.kover.gradle.plugin)
+    // gradleTestKit() is added to the test source set by java-gradle-plugin (part of kotlin-dsl).
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    consumerPlugins(libs.kotlin.gradle.plugin)
+}
+
+// The detekt plugin loads Kotlin Gradle plugin classes, which the consumer brings. The TestKit builds have no
+// consumer, so the plugin joins the classpath injected into them.
+tasks.pluginUnderTestMetadata { pluginClasspath.from(consumerPlugins) }
+
+tasks.test {
+    useJUnitPlatform()
+    // Gradle reads verification metadata only in a root build, so the TestKit builds get a copy of this file
+    // and what they download (detekt-cli) is checked against the same checksums.
+    val verificationMetadata = layout.projectDirectory.file("gradle/verification-metadata.xml")
+    inputs.file(verificationMetadata).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("verificationMetadata", verificationMetadata.asFile.path)
 }
 
 // The ktlint engine version reaches the plugin code as a generated constant.
