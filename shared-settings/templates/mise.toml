@@ -1,4 +1,7 @@
 # mise task templates for ci-diffuser consumers; replace <app> with the executable's Gradle project.
+
+min_version = "2026.11.14"
+
 [tasks.release]
 description = "Release binary, full whole-program optimization (for shipping)"
 run = "./gradlew :<app>:linkReleaseExecutableMacosArm64"
