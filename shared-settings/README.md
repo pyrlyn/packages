@@ -65,6 +65,18 @@ or `org.jetbrains.kotlin.jvm` (can also be applied directly per module). Uses `o
   tasks) depends on the module's `ktlintCheck`, so style errors fail before tests, locally and in CI.
 - Files under `build/` and `generated/` are excluded. Rule tweaks go in the consumer's `.editorconfig`.
 
+## `shared.settings.detekt`
+
+detekt (`dev.detekt`, version in `gradle/libs.versions.toml`) for one Kotlin module, applied per module.
+
+- Config, later files win: detekt's defaults, the shared `detekt.yml` of this build, then the consumer's optional
+  `<root>/config/detekt/detekt.yml`.
+- The shared config reaches detekt as `<root>/build/shared-settings/detekt.yml`, written by the root project's
+  `sharedDetektConfig` task. Every detekt task depends on it, so the file comes back after `clean`, also when
+  the configuration cache is reused.
+- Baseline: `<module>/detekt-baseline.xml`, created or refreshed with `./gradlew detektBaseline`.
+- `detekt` is part of `check`, and every test task depends on it.
+
 ## shared.settings.cstatic
 
 Per-module plugin: compiles `src/nativeInterop/c/<name>.c` into `build/native/macosArm64/lib<name>.a` (xcrun clang, macOS arm64) and links it via cinterop `staticLibraries`:
@@ -73,3 +85,13 @@ Per-module plugin: compiles `src/nativeInterop/c/<name>.c` into `build/native/ma
 plugins { id("shared.settings.cstatic") }
 configure<shared.settings.CStaticExtension> { library(name = "rtok_spawn", cinterop = "spawn") }
 ```
+
+## Tests
+
+`../pyrlyn-kit/gradlew -p . check` runs the plugins in throwaway consumer builds with Gradle TestKit
+(`src/test`). Those builds get a copy of `gradle/verification-metadata.xml`, so the file also lists what
+they download (detekt-cli). `--write-verification-metadata` in this build does not see those downloads:
+after changing the detekt version, copy the file into the `gradle/` directory of a scratch build that
+includes this one and applies `shared.settings.detekt`, run
+`gradle --write-verification-metadata sha256 build` there with an empty Gradle user home (`-g`), and copy
+the file back.
