@@ -1,0 +1,72 @@
+---
+title: pyrlyn-taskboard
+tags:
+  - packages
+  - module
+---
+
+# pyrlyn-taskboard
+
+The engine of rtok's task board as a Kotlin Multiplatform library. Its `Board` lets many
+clients (threads, processes, agents) read and write one board in parallel without losing each
+other's work.
+
+- Directory: [`pyrlyn-taskboard/`](../../pyrlyn-taskboard)
+- Group: `pyrlyn.taskboard`
+- Targets: macosArm64, linuxX64, linuxArm64, mingwX64
+- Depends on: kotlinx-serialization-json, kotlinx-coroutines-core and
+  `org.kotlincrypto.hash:sha2` in `:core`; [[pyrlyn-kit]] (`:fs`, `:yaml-aot`) in `:files`;
+  [[shared-settings]] for the build
+
+## Modules
+
+| Module | Coordinate | Holds |
+| --- | --- | --- |
+| `:core` | `pyrlyn.taskboard:core` | The model (`Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`), the JSON codec, the `Store` SPI and the engine behind `Board`. No platform code. |
+| `:testing` | `pyrlyn.taskboard:testing` | `MemoryStore` (a real in-memory store whose lock is a real mutex), `FakeClock`, the `Race` kit |
+| `:files` | `pyrlyn.taskboard:files` | `FileStore(dir)`: a board as a folder of Markdown files. Native source sets only. |
+
+A `Store` only reads, locks and writes; the engine owns every rule.
+
+```mermaid
+flowchart LR
+    clients["Clients<br/>threads, processes, agents"] --> board["Board (:core)"]
+    board --> spi["Store SPI"]
+    spi --> mem["MemoryStore (:testing)"]
+    spi --> files["FileStore (:files)"]
+    files --> kit["pyrlyn-kit :fs, :yaml-aot"]
+```
+
+## What the engine guarantees
+
+- **Revisions.** Every task read carries a `rev`. `Write(ifRev = rev)` is a strict
+  compare-and-set; `Write(baseRev = rev)` merges unless a field it sets changed since that
+  revision.
+- **Atomic operations.** `create`, `update`, `move`, `claim` and `release` each run under one
+  lock hold. `claim(null, agent)` picks the next ready task and claims it in the same hold.
+- **Batches.** `batch(ops)` applies all operations or none.
+- **Idempotency keys.** A retried write with the same `key` returns the first result.
+- **Leases.** A claim is a lease with a TTL; an expired lease can be taken over.
+- **Journal.** Every change is journaled; `changes(since)` and `watch(since)` feed clients.
+
+Failures are one `BoardException` with a stable `code`: `not_found`, `conflict`, `claimed`,
+`invalid`, `key_reused`, `busy`, `remote`.
+
+## The file store
+
+`FileStore` keeps one folder per status (`todo`, `in-progress`, `done`, `closed`) with one
+`<ID>-<slug>.md` file per task, a `.lock` file, and engine state under `.state/`. Reads take
+no lock; writes hold an exclusive `flock` on `.lock`. A commit is planned in
+`.state/txn.json` first and replayed by the next lock holder if the process dies part-way.
+Network file systems are not supported. The package
+[README](../../pyrlyn-taskboard/README.md) documents the file format and its limits in
+detail.
+
+## Planned
+
+From the package's [roadmap](../../pyrlyn-taskboard/roadmap.md), approved and not built yet:
+an `rpc` module (JSON-RPC 2.0), a `sync` module, and tracker modules for GitHub, GitLab,
+Linear and Jira.
+
+See also the package [AGENTS.md](../../pyrlyn-taskboard/AGENTS.md) and
+[plan](../../pyrlyn-taskboard/plan/README.md).

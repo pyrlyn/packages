@@ -19,6 +19,8 @@ checkout of this repository, found in a `packages/` directory above their own bu
 | [shared-settings](shared-settings) | Shared Gradle build settings: ktlint, detekt, Kotlin/Native, repositories, build cache |
 
 Each package keeps its own README, AGENTS.md and plan.
+Documentation across the packages is an Obsidian vault in `docs/`, starting at
+[docs/Home.md](docs/Home.md).
 
 ## Checks
 
