@@ -17,3 +17,6 @@ checkout of this repository, found in a `packages/` directory above their own bu
 | [shared-settings](shared-settings) | Shared Gradle build settings: ktlint, detekt, Kotlin/Native, repositories, build cache |
 
 Each package keeps its own README, AGENTS.md and plan.
+
+Each build checks what it downloads against the SHA-256 hashes in its `gradle/verification-metadata.xml`.
+A changed dependency needs a refresh: see [Dependency verification](shared-settings/README.md#dependency-verification).
