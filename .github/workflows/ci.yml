@@ -2,6 +2,12 @@
 # package's AGENTS.md defines it, one job per Gradle build. macOS arm64 is the host every package
 # targets and the one gradle/verification-metadata.xml was written on. The checkout goes to
 # `packages/`, where each build looks for its sibling builds (shared-settings, pyrlyn-kit, ...).
+#
+# Order: ktlint and detekt on Linux, then the macOS jobs. A failed job stops the rest. A pull
+# request starts CI once, when it is opened or marked ready for review; drafts and later pushes
+# start nothing. Comment `/ci` or `run ci` on the pull request to run it for the last commit
+# (ci-command.yml). GitHub does not count such a run on the pull request, so `manual-result` copies
+# its result to the commit.
 name: CI
 
 on:
@@ -9,24 +15,56 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
 
+# A pull request and the manual runs on its branch share a group, so a new run replaces the old one.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
 
 jobs:
+  # Reads the sources only, so it needs neither Kotlin/Native nor Conan. `./gradlew check` below runs
+  # both linters again. shared-settings applies neither of them.
+  lint:
+    name: ktlint and detekt
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: packages
+          persist-credentials: false
+
+      - name: Install the JDK (mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: "2026.12.7"
+          install_args: java
+          working_directory: packages
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Lint every package
+        working-directory: packages
+        run: |
+          for package in pyrlyn-*/; do
+            echo "::group::$package"
+            (cd "$package" && ./gradlew ktlintCheck detekt --console=plain)
+            echo "::endgroup::"
+          done
+
   check:
     name: check (${{ matrix.package }})
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: lint
     runs-on: macos-26
     timeout-minutes: 60
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         package:
           - shared-settings
@@ -97,3 +135,13 @@ jobs:
         run: |
           if [ -x ./gradlew ]; then gradle=./gradlew; else gradle="../pyrlyn-kit/gradlew -p ."; fi
           $gradle check --console=plain
+
+  manual-result:
+    name: manual result
+    needs: [lint, check]
+    if: always() && github.event_name == 'workflow_dispatch'
+    permissions:
+      statuses: write
+    uses: pyrlyn/ci/.github/workflows/ci-report.yml@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+    with:
+      needs: ${{ toJSON(needs) }}
