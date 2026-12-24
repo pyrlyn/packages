@@ -138,9 +138,9 @@ class TomlDoc private constructor(
             val out = mutableListOf<Pair<Int, Pair<String, Boolean>>>()
             var i = 0
             while (i < all.size) {
-                val kc = Scan.key(all[i])
-                if (kc != null) {
-                    i = Scan.valueEnd(all, i, kc.second).first + 1
+                val col = Scan.key(all[i])?.second ?: Scan.dottedValueStart(all[i])
+                if (col != null) {
+                    i = Scan.valueEnd(all, i, col).first + 1
                     continue
                 }
                 Scan.header(all[i])?.let { out += i to it }
