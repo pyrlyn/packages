@@ -6,6 +6,8 @@ internal object Scan {
     private val AOT = Regex("""^\s*\[\[\s*(.+?)\s*]]\s*(#.*)?$""")
     private val TABLE = Regex("""^\s*\[\s*([^\[].*?)\s*]\s*(#.*)?$""")
     private val KEY = Regex("""^\s*("(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)\s*=\s*""")
+    private const val SEGMENT = """(?:"(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)"""
+    private val DOTTED_KEY = Regex("""^\s*$SEGMENT(?:\s*\.\s*$SEGMENT)+\s*=\s*""")
 
     /** `[[path]]` → (path, true), `[path]` → (path, false), anything else null. */
     fun header(line: String): Pair<String, Boolean>? =
@@ -38,6 +40,9 @@ internal object Scan {
             val bare = if (k.length >= 2 && (k[0] == '"' || k[0] == '\'')) k.substring(1, k.length - 1) else k
             bare to m.range.last + 1
         }
+
+    /** The column the value of a dotted-key entry (`a.b = ...`) starts at; null for any other line. */
+    fun dottedValueStart(line: String): Int? = DOTTED_KEY.find(line)?.let { it.range.last + 1 }
 
     /** True for a blank or comment-only line. */
     fun decor(line: String): Boolean = line.isBlank() || line.trimStart().startsWith("#")

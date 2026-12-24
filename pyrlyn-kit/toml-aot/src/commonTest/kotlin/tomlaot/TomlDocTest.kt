@@ -126,6 +126,14 @@ class TomlDocTest {
         assertEquals(false, doc.removeTable("x"))
     }
 
+    @Test fun aMultiLineValueOfADottedKeyHidesTheHeaderLikeLinesInside() {
+        val doc = TomlDoc.parse("[keep]\nnote.text = \"\"\"\n[gone]\nx = 1\n\"\"\"\nz = 1\n\n[gone]\ny = 2\n")
+        assertEquals(listOf("z"), doc.table("keep")!!.keys())
+        assertTrue(doc.removeTable("gone"))
+        assertEquals("[keep]\nnote.text = \"\"\"\n[gone]\nx = 1\n\"\"\"\nz = 1\n", doc.toString())
+        assertNull(doc.table("gone"))
+    }
+
     @Test fun rootKeysCarryAReplaceableCommentAndCanBeRemoved() {
         val doc = TomlDoc.parse("# head\nprovider = \"openai\" # old\nmodel = \"o3\"\n\n[x]\na = 1\n")
         val root = doc.root

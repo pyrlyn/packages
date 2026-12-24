@@ -4,6 +4,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.time.Instant
 
 class CodecTest {
@@ -99,12 +101,22 @@ class CodecTest {
             listOf(
                 Op.Create(NewTask("a", parent = Ref("p"), priority = 1, blockedBy = listOf(id("T2"))), ref = "c"),
                 Op.Update(id("T1"), Patch(title = "x", clearParent = true, addBlockedBy = setOf(id("T2"))), baseRev = Rev("0123456789abcdef")),
+                Op.Update(id("T1"), Patch(title = "y")),
+                Op.Update(id("T1"), Patch(parent = id("T2"))),
                 Op.Move(Ref("c"), Status.Done, report = "ok", force = true),
                 Op.Claim(null, "a1"),
                 Op.Release(id("T1"), "a1", force = true, ifRev = Rev("0123456789abcdef")),
             )
         val back = ops.map { Codec.opFromJson(Codec.opToJson(it)) }
         assertEquals(ops, back)
+    }
+
+    @Test
+    fun anUpdateThatKeepsTheParentIsNotTheSameRequestAsOneThatClearsIt() {
+        val keep = Op.Update(id("T1"), Patch(title = "y"))
+        val clear = Op.Update(id("T1"), Patch(title = "y", clearParent = true))
+        assertFalse(Codec.opToJson(keep).containsKey("parent"))
+        assertNotEquals(Codec.requestText(listOf(keep)), Codec.requestText(listOf(clear)))
     }
 
     @Test
