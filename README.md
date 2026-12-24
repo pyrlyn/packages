@@ -24,8 +24,9 @@ Documentation across the packages is an Obsidian vault in `docs/`, starting at
 
 ## Checks
 
-CI (`.github/workflows/ci.yml`) runs `./gradlew check` in every package on macOS arm64; `mise.toml`
-pins the JDK and the Conan that pyrlyn-kit needs.
+CI (`.github/workflows/ci.yml`) runs ktlint and detekt on Linux, then `./gradlew check` in every
+package on macOS arm64; `mise.toml` pins the JDK and the Conan that pyrlyn-kit needs. It starts once
+per pull request; comment `/ci` on the pull request to run it again.
 
 ## Dependency verification
 
