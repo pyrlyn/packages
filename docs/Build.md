@@ -92,17 +92,21 @@ package verifies with its own file.
 
 ## CI
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on pushes to `main`, on pull
-requests to `main` and on manual dispatch. It does not run for draft pull requests.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on pushes to `main`, once
+when a pull request to `main` is opened, reopened or marked ready for review, and on manual
+dispatch. It does not run for draft pull requests, and later pushes to a pull request start
+nothing: comment `/ci` or `run ci` on it to run CI for the last commit.
 
-- One job per build (a matrix of the eleven directories), each on `macos-15`.
+- First `ktlintCheck` and `detekt` for every `pyrlyn-*` build, in one job on Linux.
+- Then one job per build (a matrix of the eleven directories), each on `macos-26`. The first
+  failure stops the others.
 - The repository is checked out to `packages/` so the sibling lookup works.
 - mise installs the JDK and Conan from `mise.toml`.
 - The Android SDK platform named by `pyrlyn.android.compileSdk` and the build tools are
   installed with `sdkmanager`.
 - `~/.konan` is cached. On a cold cache, the Kotlin/Native archive is downloaded from Maven
   Central and checked against the checksum in `pyrlyn-kit/gradle/verification-metadata.xml`.
-- The job then runs `./gradlew check --console=plain`, or
+- The macOS job then runs `./gradlew check --console=plain`, or
   `../pyrlyn-kit/gradlew -p . check --console=plain` for `shared-settings`.
 
-CI covers macOS arm64 only. Renovate is configured by [`renovate.json`](../renovate.json).
+CI builds and tests on macOS arm64 only. Renovate is configured by [`renovate.json`](../renovate.json).
