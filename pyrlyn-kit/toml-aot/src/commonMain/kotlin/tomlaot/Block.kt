@@ -27,7 +27,8 @@ class TomlTable internal constructor(
         while (i < lines.size) {
             val kc = Scan.key(lines[i])
             if (kc == null) {
-                i++
+                // A dotted-key entry is not one of this table's keys, but its multi-line value is still skipped whole.
+                i = Scan.dottedValueStart(lines[i])?.let { Scan.valueEnd(lines, i, it).first + 1 } ?: (i + 1)
                 continue
             }
             val (last, end) = Scan.valueEnd(lines, i, kc.second)

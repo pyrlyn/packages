@@ -378,7 +378,11 @@ object Codec {
                     put("title", p.title)
                     put("description", p.description)
                     put("priority", p.priority)
-                    if (p.clearParent) put("parent", JsonNull) else put("parent", p.parent?.toString())
+                    // `"parent": null` reads back as clearParent, so an update that leaves the parent alone writes no key.
+                    when {
+                        p.clearParent -> put("parent", JsonNull)
+                        p.parent != null -> put("parent", p.parent.toString())
+                    }
                     put("parallel", p.parallel)
                     put("remote", p.remote)
                     putIds("add_blocked_by", p.addBlockedBy.sorted())

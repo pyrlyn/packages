@@ -93,6 +93,13 @@ class YamlTest {
         assertEquals(seq(str("a"), seq(str("b"))), Yaml.parse("- a\n-\n  - b\n"))
     }
 
+    @Test fun keepChompingAtTheEndOfTheDocumentKeepsOnlyTheNewlinesInTheText() {
+        assertEquals(map("a" to str("x\n")), Yaml.parse("a: |+\n  x\n"))
+        assertEquals(map("a" to str("x\n\n")), Yaml.parse("a: |+\n  x\n\n"))
+        assertEquals(map("a" to str("x\n")), Yaml.parse("a: |+\n  x"))
+        assertEquals(map("a" to str("x\n\n"), "b" to str("y")), Yaml.parse("a: |+\n  x\n\nb: y\n"))
+    }
+
     @Test fun unreadableOrUnsupportedDocumentsAreRefused() {
         for (bad in listOf("a: [1, 2\n", "a: 1\na: 2\n", "a: &x 1\nb: *x\n", "a:\n  b: 1\n c: 2\n", "a: \"open\n", "a: 1\n  - b\n")) {
             assertFailsWith<YamlAotException>(bad) { Yaml.parse(bad) }
