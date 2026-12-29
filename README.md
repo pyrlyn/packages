@@ -1,4 +1,4 @@
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg"><img src="brand/logo.svg" width="32" height="32" alt="" align="absmiddle"></picture> packages</h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> packages</h1>
 
 Shared Kotlin packages and Gradle build settings for the pyrlyn tools (Octo, rtok and others).
 Each directory is its own Gradle build; consumers include it as a Gradle included build from a
