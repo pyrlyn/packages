@@ -10,7 +10,7 @@ tags:
 ## Toolchain
 
 The root [`mise.toml`](../mise.toml) pins the tools that do not come from Gradle
-(`mise install` provides them; the file requires mise 2026.11.14 or newer):
+(`mise install` provides them; the file requires mise 2026.12.15 or newer):
 
 | Tool | Version | Why |
 | --- | --- | --- |
