@@ -48,7 +48,7 @@ workflows: ci: {
 				name: "Install the JDK (mise.toml)"
 				uses: shared.#Actions.mise.ref
 				with: {
-					version:           "2026.12.7"
+					version:           "2026.12.15"
 					install_args:      "java"
 					working_directory: "packages"
 				}
@@ -98,7 +98,7 @@ workflows: ci: {
 				name: "Install the JDK and Conan (mise.toml)"
 				uses: shared.#Actions.mise.ref
 				with: {
-					version:           "2026.12.7"
+					version:           "2026.12.15"
 					working_directory: "packages"
 				}
 			}, {
