@@ -1,6 +1,6 @@
 # mise task templates for ci-diffuser consumers; replace <app> with the executable's Gradle project.
 
-min_version = "2026.12.7"
+min_version = "2026.12.15"
 
 [tasks.release]
 description = "Release binary, full whole-program optimization (for shipping)"
