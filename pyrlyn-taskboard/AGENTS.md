@@ -13,8 +13,9 @@ a change journal and `watch` over any store, so clients that work in parallel ne
 | `:core` | `Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`, `BoardError`, the JSON codec (one wire schema for the CLI, MCP and JSON-RPC), the `Store` SPI and the engine |
 | `:testing` | `MemoryStore` (real lock, fault injection), `FakeClock`, the `Race` kit and `Invariants` |
 | `:sync` | The `Remote` interface a tracker implements and the two-way sync run: the merge by field, the sync state, the report |
+| `:github` | `GithubTracker`: the issues of a GitHub repository as a `Remote`, over `pyrlyn-kit`'s `http` |
 
-Later modules (`files`, `rpc`, the trackers) are listed in `roadmap.md`. See README.md.
+Later modules (`files`, `rpc`, the other trackers) are listed in `roadmap.md`. See README.md.
 
 ## Rules
 
