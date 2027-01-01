@@ -1,8 +1,8 @@
 ---
-status: in progress
+status: done
 priority: P1
 complexity: 5
-readiness: 90%
+readiness: 100%
 agent: Claude Code / claude-opus-5-5
 ---
 
@@ -25,3 +25,9 @@ Check: `./gradlew check` in `pyrlyn-taskboard/` green.
 1. Scaffold the build like `pyrlyn-snapshot` and `pyrlyn-kit` on `shared-settings`.
 2. `:core`: model, codec, SPI, engine.
 3. `:testing`: store, clock, race kit; engine tests for every rule.
+
+## Result
+
+`:core` and `:testing` are in, with the engine tests. `./gradlew check` was green on macOS arm64 in
+[CI run 52013100522](https://github.com/pyrlyn/packages/actions/runs/52013100522). `:files` followed; what is still to
+come is in `roadmap.md`.
