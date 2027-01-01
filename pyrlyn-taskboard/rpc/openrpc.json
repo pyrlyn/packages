@@ -1,0 +1,2097 @@
+{
+    "openrpc": "1.3.2",
+    "info": {
+        "title": "pyrlyn-taskboard",
+        "description": "A task board many clients share without losing each other's work.",
+        "version": "1.0.0"
+    },
+    "methods": [
+        {
+            "name": "board.snapshot",
+            "summary": "The board's columns with a card per task; the active tasks unless a filter says otherwise.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "status",
+                    "summary": "Only these columns.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Status"
+                        }
+                    }
+                },
+                {
+                    "name": "all",
+                    "summary": "Done and closed tasks too.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                },
+                {
+                    "name": "parent",
+                    "summary": "Only the subtasks of this task.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "mine",
+                    "summary": "Only the tasks this agent holds.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "ready",
+                    "summary": "Only the tasks that can be claimed now.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/BoardView"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.get",
+            "summary": "One task with its lease and subtasks.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "summary": "The task.",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Shown"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.create",
+            "summary": "Creates a task; the board gives it its id.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "title",
+                    "summary": "The title.",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "description",
+                    "summary": "The description, Markdown.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "parent",
+                    "summary": "Make it a subtask of this task.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "priority",
+                    "summary": "0 is the highest, 4 the lowest, 2 the default.",
+                    "required": false,
+                    "schema": {
+                        "type": "integer"
+                    }
+                },
+                {
+                    "name": "blocked_by",
+                    "summary": "Tasks that must be finished first.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "conflicts_with",
+                    "summary": "Tasks that must not be in progress at the same time.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "parallel",
+                    "summary": "May run next to its siblings.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                },
+                {
+                    "name": "remote",
+                    "summary": "The URL of the linked issue.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Written"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.update",
+            "summary": "Sets the given fields and leaves the others alone.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "summary": "The task.",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "title",
+                    "summary": "The title.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "description",
+                    "summary": "The description, Markdown.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "priority",
+                    "summary": "0 is the highest, 4 the lowest.",
+                    "required": false,
+                    "schema": {
+                        "type": "integer"
+                    }
+                },
+                {
+                    "name": "parent",
+                    "summary": "Move it under this task; null detaches it.",
+                    "required": false,
+                    "schema": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "parallel",
+                    "summary": "May run next to its siblings.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                },
+                {
+                    "name": "remote",
+                    "summary": "The URL of the linked issue; an empty string unlinks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "add_blocked_by",
+                    "summary": "Tasks that must be finished first.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "remove_blocked_by",
+                    "summary": "Tasks it no longer waits for.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "add_conflicts",
+                    "summary": "Tasks that must not be in progress at the same time.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "remove_conflicts",
+                    "summary": "Tasks it no longer conflicts with.",
+                    "required": false,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                {
+                    "name": "if_rev",
+                    "summary": "Fail with `conflict` unless the task still has this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "base_rev",
+                    "summary": "Merge by field: fail with `conflict` only when a field this write sets changed since this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Written"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.move",
+            "summary": "Moves a task to another column.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "summary": "The task.",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "status",
+                    "summary": "The column.",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/components/schemas/Status"
+                    }
+                },
+                {
+                    "name": "report",
+                    "summary": "The closing report, with done or closed.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "force",
+                    "summary": "Do it although the task has active subtasks or another holder.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                },
+                {
+                    "name": "if_rev",
+                    "summary": "Fail with `conflict` unless the task still has this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "base_rev",
+                    "summary": "Merge by field: fail with `conflict` only when a field this write sets changed since this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Written"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.claim",
+            "summary": "Claims a task for an agent, or renews its lease; without an id the next ready task. Null when nothing is ready.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "summary": "The task; the next ready one when left out.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "agent",
+                    "summary": "The agent that holds the task.",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "lease_s",
+                    "summary": "How long the claim holds, in seconds.",
+                    "required": false,
+                    "schema": {
+                        "type": "integer"
+                    }
+                },
+                {
+                    "name": "if_rev",
+                    "summary": "Fail with `conflict` unless the task still has this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "base_rev",
+                    "summary": "Merge by field: fail with `conflict` only when a field this write sets changed since this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/Written"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.release",
+            "summary": "Gives a claimed task back.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "summary": "The task.",
+                    "required": true,
+                    "schema": {
+                        "$ref": "#/components/schemas/TaskId"
+                    }
+                },
+                {
+                    "name": "agent",
+                    "summary": "The agent that holds the task.",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "force",
+                    "summary": "Do it although the task has active subtasks or another holder.",
+                    "required": false,
+                    "schema": {
+                        "type": "boolean"
+                    }
+                },
+                {
+                    "name": "if_rev",
+                    "summary": "Fail with `conflict` unless the task still has this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "base_rev",
+                    "summary": "Merge by field: fail with `conflict` only when a field this write sets changed since this rev.",
+                    "required": false,
+                    "schema": {
+                        "$ref": "#/components/schemas/Rev"
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Written"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "task.batch",
+            "summary": "Applies every operation or none; a failure names the operation in `data.op`.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "ops",
+                    "summary": "The operations, in order.",
+                    "required": true,
+                    "schema": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Op"
+                        }
+                    }
+                },
+                {
+                    "name": "key",
+                    "summary": "Idempotency key: a repeat returns the first result with `replayed`.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "actor",
+                    "summary": "Who writes, for the journal and the holder checks.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Written"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "board.changes",
+            "summary": "The journal after `since`. With `wait_s` an empty answer is held back until a change comes or the time is up.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "since",
+                    "summary": "A `seq` from an earlier answer; 0 for the whole journal.",
+                    "required": true,
+                    "schema": {
+                        "type": "integer"
+                    }
+                },
+                {
+                    "name": "limit",
+                    "summary": "At most this many entries; 1000 by default.",
+                    "required": false,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                    }
+                },
+                {
+                    "name": "wait_s",
+                    "summary": "How long to wait for a change, in seconds.",
+                    "required": false,
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 30
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/ChangePage"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "board.subscribe",
+            "summary": "Sends every change after `since` as a `board.changed` notification, until `board.unsubscribe` or the end of the connection.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "repo",
+                    "summary": "The project directory whose board is meant; the host may have a default.",
+                    "required": false,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "since",
+                    "summary": "A `seq` from an earlier answer; 0 for the whole journal.",
+                    "required": true,
+                    "schema": {
+                        "type": "integer"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "$ref": "#/components/schemas/Subscription"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "board.unsubscribe",
+            "summary": "Ends a subscription. False when there is none of that name.",
+            "paramStructure": "by-name",
+            "params": [
+                {
+                    "name": "subscription",
+                    "summary": "The name `board.subscribe` returned.",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "type": "boolean"
+                }
+            },
+            "errors": [
+                {
+                    "$ref": "#/components/errors/not_found"
+                },
+                {
+                    "$ref": "#/components/errors/conflict"
+                },
+                {
+                    "$ref": "#/components/errors/claimed"
+                },
+                {
+                    "$ref": "#/components/errors/key_reused"
+                },
+                {
+                    "$ref": "#/components/errors/busy"
+                },
+                {
+                    "$ref": "#/components/errors/remote"
+                },
+                {
+                    "$ref": "#/components/errors/invalid"
+                }
+            ]
+        },
+        {
+            "name": "rpc.discover",
+            "summary": "This document.",
+            "paramStructure": "by-name",
+            "params": [],
+            "result": {
+                "name": "result",
+                "schema": {
+                    "type": "object"
+                }
+            }
+        }
+    ],
+    "components": {
+        "schemas": {
+            "TaskId": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{1,8}[1-9][0-9]*(\\.[1-9][0-9]*){0,2}$"
+            },
+            "Rev": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+            },
+            "Status": {
+                "type": "string",
+                "enum": [
+                    "todo",
+                    "in-progress",
+                    "done",
+                    "closed"
+                ]
+            },
+            "Priority": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+            },
+            "Lease": {
+                "type": "object",
+                "properties": {
+                    "agent": {
+                        "type": "string"
+                    },
+                    "acquired": {
+                        "type": "integer"
+                    },
+                    "expires": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "agent",
+                    "acquired",
+                    "expires"
+                ],
+                "additionalProperties": false
+            },
+            "Task": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status"
+                    },
+                    "parent": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "created_at": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "assignee": {
+                        "type": "string"
+                    },
+                    "blocked_by": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "conflicts_with": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "parallel": {
+                        "type": "boolean"
+                    },
+                    "report": {
+                        "type": "string"
+                    },
+                    "remote": {
+                        "type": "string"
+                    },
+                    "rev": {
+                        "$ref": "#/components/schemas/Rev"
+                    },
+                    "lease": {
+                        "$ref": "#/components/schemas/Lease"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "rev"
+                ],
+                "additionalProperties": false
+            },
+            "Shown": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status"
+                    },
+                    "parent": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "created_at": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "assignee": {
+                        "type": "string"
+                    },
+                    "blocked_by": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "conflicts_with": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "parallel": {
+                        "type": "boolean"
+                    },
+                    "report": {
+                        "type": "string"
+                    },
+                    "remote": {
+                        "type": "string"
+                    },
+                    "rev": {
+                        "$ref": "#/components/schemas/Rev"
+                    },
+                    "lease": {
+                        "$ref": "#/components/schemas/Lease"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    },
+                    "subtasks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "rev",
+                    "stale",
+                    "subtasks"
+                ],
+                "additionalProperties": false
+            },
+            "Card": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status"
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "parent": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "assignee": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "blocked_by": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "conflicts_with": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "parallel": {
+                        "type": "boolean"
+                    },
+                    "ready": {
+                        "type": "boolean"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    },
+                    "lease": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Lease"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "rev": {
+                        "$ref": "#/components/schemas/Rev"
+                    },
+                    "remote": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "priority",
+                    "parent",
+                    "assignee",
+                    "blocked_by",
+                    "conflicts_with",
+                    "parallel",
+                    "ready",
+                    "stale",
+                    "lease",
+                    "rev",
+                    "remote"
+                ],
+                "additionalProperties": false
+            },
+            "Column": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/Status"
+                    },
+                    "tasks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Card"
+                        }
+                    }
+                },
+                "required": [
+                    "status",
+                    "tasks"
+                ],
+                "additionalProperties": false
+            },
+            "BoardView": {
+                "type": "object",
+                "properties": {
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Column"
+                        }
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "seq",
+                    "columns",
+                    "warnings"
+                ],
+                "additionalProperties": false
+            },
+            "Result": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status"
+                    },
+                    "parent": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "created_at": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "assignee": {
+                        "type": "string"
+                    },
+                    "blocked_by": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "conflicts_with": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    },
+                    "parallel": {
+                        "type": "boolean"
+                    },
+                    "report": {
+                        "type": "string"
+                    },
+                    "remote": {
+                        "type": "string"
+                    },
+                    "rev": {
+                        "$ref": "#/components/schemas/Rev"
+                    },
+                    "lease": {
+                        "$ref": "#/components/schemas/Lease"
+                    },
+                    "changed": {
+                        "type": "boolean"
+                    },
+                    "took_over_from": {
+                        "type": "string"
+                    },
+                    "conflicts_in_progress": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskId"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "rev",
+                    "changed"
+                ],
+                "additionalProperties": false
+            },
+            "Written": {
+                "type": "object",
+                "properties": {
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Result"
+                        }
+                    },
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "replayed": {
+                        "type": "boolean",
+                        "description": "The idempotency key matched; this is the first answer."
+                    }
+                },
+                "required": [
+                    "results",
+                    "seq"
+                ],
+                "additionalProperties": false
+            },
+            "Change": {
+                "type": "object",
+                "properties": {
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "at": {
+                        "type": "integer"
+                    },
+                    "actor": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "op": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/TaskId"
+                    },
+                    "rev": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Rev"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "fields": {
+                        "type": "object",
+                        "description": "Field name to `[old, new]`; null stands for \"not set\"."
+                    },
+                    "external": {
+                        "type": "boolean",
+                        "description": "Somebody edited the store directly."
+                    }
+                },
+                "required": [
+                    "seq",
+                    "at",
+                    "actor",
+                    "op",
+                    "id",
+                    "rev",
+                    "fields"
+                ],
+                "additionalProperties": false
+            },
+            "ChangePage": {
+                "type": "object",
+                "properties": {
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "changes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Change"
+                        }
+                    },
+                    "reset": {
+                        "type": "boolean",
+                        "description": "The journal no longer reaches back to `since`; read the board again."
+                    }
+                },
+                "required": [
+                    "seq",
+                    "changes",
+                    "reset"
+                ],
+                "additionalProperties": false
+            },
+            "Subscription": {
+                "type": "object",
+                "properties": {
+                    "subscription": {
+                        "type": "string",
+                        "description": "The name `board.changed` notifications and `board.unsubscribe` use."
+                    }
+                },
+                "required": [
+                    "subscription"
+                ],
+                "additionalProperties": false
+            },
+            "ChangedNotification": {
+                "type": "object",
+                "properties": {
+                    "subscription": {
+                        "type": "string"
+                    },
+                    "change": {
+                        "$ref": "#/components/schemas/Change"
+                    },
+                    "reset": {
+                        "type": "integer",
+                        "description": "The journal no longer reached back; read the board again, changes follow from this seq."
+                    },
+                    "error": {
+                        "type": "object",
+                        "description": "The subscription ended with this JSON-RPC error."
+                    }
+                },
+                "required": [
+                    "subscription"
+                ],
+                "additionalProperties": false,
+                "description": "The parameters of the `board.changed` notification: one of `change`, `reset` and `error`."
+            },
+            "Op": {
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "op": {
+                                "type": "string",
+                                "const": "create"
+                            },
+                            "ref": {
+                                "oneOf": [
+                                    {
+                                        "type": "string",
+                                        "description": "A name for later steps."
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "parent": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/TaskId"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "parent_ref": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "priority": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Priority"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "blocked_by": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "conflicts_with": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "parallel": {
+                                "oneOf": [
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "remote": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "if_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "base_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "op",
+                            "title"
+                        ],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "op": {
+                                "type": "string",
+                                "const": "update"
+                            },
+                            "id": {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            "ref": {
+                                "type": "string",
+                                "description": "The `ref` of an earlier create."
+                            },
+                            "title": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "description": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "priority": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "parent": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/TaskId"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "parallel": {
+                                "oneOf": [
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "remote": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "add_blocked_by": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "remove_blocked_by": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "add_conflicts": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "remove_conflicts": {
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/TaskId"
+                                        }
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "if_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "base_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "op"
+                        ],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "op": {
+                                "type": "string",
+                                "const": "move"
+                            },
+                            "id": {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            "ref": {
+                                "type": "string",
+                                "description": "The `ref` of an earlier create."
+                            },
+                            "status": {
+                                "$ref": "#/components/schemas/Status"
+                            },
+                            "report": {
+                                "oneOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "force": {
+                                "oneOf": [
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "if_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "base_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "op",
+                            "status"
+                        ],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "op": {
+                                "type": "string",
+                                "const": "claim"
+                            },
+                            "id": {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            "ref": {
+                                "type": "string",
+                                "description": "The `ref` of an earlier create."
+                            },
+                            "agent": {
+                                "type": "string"
+                            },
+                            "lease_s": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "if_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "base_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "op",
+                            "agent"
+                        ],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "op": {
+                                "type": "string",
+                                "const": "release"
+                            },
+                            "id": {
+                                "$ref": "#/components/schemas/TaskId"
+                            },
+                            "ref": {
+                                "type": "string",
+                                "description": "The `ref` of an earlier create."
+                            },
+                            "agent": {
+                                "type": "string"
+                            },
+                            "force": {
+                                "oneOf": [
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "if_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "base_rev": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Rev"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "op",
+                            "agent"
+                        ],
+                        "additionalProperties": false
+                    }
+                ]
+            }
+        },
+        "errors": {
+            "not_found": {
+                "code": -32001,
+                "message": "No such task, or in a batch no such `ref`; `data.what` names it.",
+                "data": {
+                    "code": "not_found"
+                }
+            },
+            "conflict": {
+                "code": -32002,
+                "message": "The task changed; `data.current` is the task now, `data.fields` the clashing fields of a merge.",
+                "data": {
+                    "code": "conflict"
+                }
+            },
+            "claimed": {
+                "code": -32003,
+                "message": "Another agent holds the task; `data.holder` until `data.until`.",
+                "data": {
+                    "code": "claimed"
+                }
+            },
+            "key_reused": {
+                "code": -32004,
+                "message": "The idempotency key was used for a different request.",
+                "data": {
+                    "code": "key_reused"
+                }
+            },
+            "busy": {
+                "code": -32005,
+                "message": "The board lock was not free in time; try again.",
+                "data": {
+                    "code": "busy"
+                }
+            },
+            "remote": {
+                "code": -32006,
+                "message": "A tracker call failed.",
+                "data": {
+                    "code": "remote"
+                }
+            },
+            "invalid": {
+                "code": -32602,
+                "message": "The request is malformed or breaks a rule; the message says which.",
+                "data": {
+                    "code": "invalid"
+                }
+            }
+        }
+    }
+}
