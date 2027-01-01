@@ -280,4 +280,19 @@ class BoardTest {
         val last = board.changes(0).changes.last()
         assertEquals(mapOf("description" to FieldChange(JsonNull, JsonPrimitive("d"))), last.fields)
     }
+
+    @Test
+    fun aTaskCanBringItsIdAndTheCounterGoesPastIt() {
+        val f = Fixture()
+        assertEquals(id("T7"), f.create { it.copy(id = id("T7")) }.value.id)
+        assertEquals(id("T7.3"), f.create { it.copy(id = id("T7.3"), parent = id("T7")) }.value.id)
+        assertCode("invalid") { f.create { it.copy(id = id("T7")) } }
+        f.store.handRemove(id("T7.3"))
+        f.store.handRemove(id("T7"))
+        assertEquals(id("T8"), f.create().value.id)
+        assertCode("key_reused") {
+            f.create(write = Write(key = "k")) { it.copy(id = id("T20")) }
+            f.create(write = Write(key = "k")) { it.copy(id = id("T21")) }
+        }
+    }
 }

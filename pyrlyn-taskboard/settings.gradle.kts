@@ -30,4 +30,4 @@ rootProject.name = "pyrlyn-taskboard"
 // The file store's file helpers, lock and YAML reader: a checkout of pyrlyn-kit.
 includeBuild(extra["pyrlynKitDir"] as String)
 
-include(":core", ":testing", ":files")
+include(":core", ":testing", ":files", ":sync")

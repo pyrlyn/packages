@@ -25,6 +25,7 @@ other's work.
 | `:core` | `pyrlyn.taskboard:core` | The model (`Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`), the JSON codec, the `Store` SPI and the engine behind `Board`. No platform code. |
 | `:testing` | `pyrlyn.taskboard:testing` | `MemoryStore` (a real in-memory store whose lock is a real mutex), `FakeClock`, the `Race` kit |
 | `:files` | `pyrlyn.taskboard:files` | `FileStore(dir)`: a board as a folder of Markdown files. Native source sets only. |
+| `:sync` | `pyrlyn.taskboard:sync` | The `Remote` interface a tracker implements and `Sync`, the two-way merge with it. No platform code. |
 
 A `Store` only reads, locks and writes; the engine owns every rule.
 
@@ -62,11 +63,19 @@ Network file systems are not supported. The package
 [README](../../pyrlyn-taskboard/README.md) documents the file format and its limits in
 detail.
 
+## Sync with a tracker
+
+`Sync` merges a board with the issues of one tracker, field by field, against the values both
+sides agreed on last. A field both sides changed is settled by `prefer` (`Newer`, `Local` or
+`Remote`) and listed in the report. Issues with an id become tasks under that id, strays get the
+next free one, and a task deleted from the board closes its issue. The package
+[README](../../pyrlyn-taskboard/README.md) has every rule. No tracker implements `Remote` yet.
+
 ## Planned
 
 From the package's [roadmap](../../pyrlyn-taskboard/roadmap.md), approved and not built yet:
-an `rpc` module (JSON-RPC 2.0), a `sync` module, and tracker modules for GitHub, GitLab,
-Linear and Jira.
+an `rpc` module (JSON-RPC 2.0), a file for the sync state, and tracker modules for GitHub,
+GitLab, Linear and Jira.
 
 See also the package [AGENTS.md](../../pyrlyn-taskboard/AGENTS.md) and
 [plan](../../pyrlyn-taskboard/plan/README.md).
