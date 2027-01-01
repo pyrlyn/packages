@@ -5,6 +5,19 @@ import (
 	shared "github.com/pyrlyn/ci/steps"
 )
 
+// CI installs the oldest mise that mise.toml allows, so min_version is the only place that names the version.
+_#MiseVersion: {
+	name:                "Read the mise version (mise.toml)"
+	id:                  "mise"
+	"working-directory": "packages"
+	run: """
+		version=$(sed -n 's/^min_version = "\\([0-9][0-9.]*\\)".*/\\1/p' mise.toml)
+		[ -n "$version" ] || { echo "no min_version in mise.toml" >&2; exit 1; }
+		echo "version=$version" >> "$GITHUB_OUTPUT"
+
+		"""
+}
+
 // The gate of every package: `./gradlew check` (compile, the host's tests, ktlint, detekt) as each
 // package's AGENTS.md defines it, one job per Gradle build. macOS arm64 is the host every package
 // targets and the one gradle/verification-metadata.xml was written on. The checkout goes to
@@ -44,11 +57,11 @@ workflows: ci: {
 					path:                  "packages"
 					"persist-credentials": false
 				}
-			}, {
+			}, _#MiseVersion, {
 				name: "Install the JDK (mise.toml)"
 				uses: shared.#Actions.mise.ref
 				with: {
-					version:           "2026.12.15"
+					version:           "${{ steps.mise.outputs.version }}"
 					install_args:      "java"
 					working_directory: "packages"
 				}
@@ -94,11 +107,11 @@ workflows: ci: {
 					path:                  "packages"
 					"persist-credentials": false
 				}
-			}, {
+			}, _#MiseVersion, {
 				name: "Install the JDK and Conan (mise.toml)"
 				uses: shared.#Actions.mise.ref
 				with: {
-					version:           "2026.12.15"
+					version:           "${{ steps.mise.outputs.version }}"
 					working_directory: "packages"
 				}
 			}, {
