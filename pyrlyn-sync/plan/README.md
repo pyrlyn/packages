@@ -1,6 +1,6 @@
 # pyrlyn-sync
 
-No GitHub repository yet.
+https://github.com/pyrlyn/packages
 
 The sync contracts and the apps' Kotlin sync client, ported from `crates/sync-proto` and
 `crates/sync-client` of [backend](https://github.com/pyrlyn/backend). Created by task T13 of

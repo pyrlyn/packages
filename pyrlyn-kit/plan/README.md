@@ -1,6 +1,6 @@
 # pyrlyn-kit
 
-No GitHub repository yet (local only).
+https://github.com/pyrlyn/packages
 
 Small Kotlin/Native libraries shared by several projects: TOML, YAML, semver, HTTP and SQLite.
 

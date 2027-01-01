@@ -12,8 +12,9 @@ a change journal and `watch` over any store, so clients that work in parallel ne
 | --- | --- |
 | `:core` | `Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`, `BoardError`, the JSON codec (one wire schema for the CLI, MCP and JSON-RPC), the `Store` SPI and the engine |
 | `:testing` | `MemoryStore` (real lock, fault injection), `FakeClock`, the `Race` kit and `Invariants` |
+| `:files` | `FileStore`: a board as a folder of Markdown files, with atomic writes, a lock and a redo log |
 
-Later modules (`files`, `sync`, `rpc`, the trackers) are listed in `roadmap.md`. See README.md.
+Later modules (`sync`, `rpc`, the trackers) are listed in `roadmap.md`. See README.md.
 
 ## Rules
 
