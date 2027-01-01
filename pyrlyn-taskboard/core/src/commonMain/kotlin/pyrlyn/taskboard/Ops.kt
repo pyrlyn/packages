@@ -2,7 +2,7 @@ package pyrlyn.taskboard
 
 import kotlin.time.Duration
 
-/** What a caller supplies to create a task; the board adds the id. [parent] may be a [Ref] to an earlier `Create`. */
+/** What a caller supplies to create a task; the board adds the id, unless [id] names one. [parent] may be a [Ref] to an earlier `Create`. */
 data class NewTask(
     val title: String,
     val description: String = "",
@@ -12,6 +12,8 @@ data class NewTask(
     val conflictsWith: List<TaskId> = emptyList(),
     val parallel: Boolean = false,
     val remote: String? = null,
+    /** The id the task already has somewhere else, such as on a tracker. Fails when the board holds it. Not on the wire. */
+    val id: TaskId? = null,
 )
 
 /**

@@ -36,8 +36,8 @@ needs as Gradle included builds. [[Usage]] shows how, and [[Architecture]] expla
 All eleven builds are checked by CI with `./gradlew check` on macOS arm64. The state of each
 package's plans is in its own `roadmap.md` and `ideas.md`:
 
-- [[pyrlyn-taskboard]] has approved work that is not built yet: an `rpc` module, a `sync`
-  module and tracker modules for GitHub, GitLab, Linear and Jira.
+- [[pyrlyn-taskboard]] has approved work that is not built yet: a file for the sync state and
+  tracker modules for GitHub, GitLab, Linear and Jira.
 - The other packages with a roadmap file say that nothing is approved yet.
 - [[pyrlyn-snapshot]] and [[pyrlyn-webgl]] have no roadmap or plan files.
 

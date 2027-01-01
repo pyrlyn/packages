@@ -53,6 +53,18 @@ private fun Work.allocate(parent: TaskId?): TaskId {
     return parent?.child(next.toUInt()) ?: TaskId.top(options.idPrefix, next.toUInt())
 }
 
+/** Takes [id] as it is and moves its counter past it, so the number is never handed out again. */
+private fun Work.take(id: TaskId): TaskId {
+    if (id in tasks) invalid("$id is already on the board")
+    val key = id.parent()?.toString().orEmpty()
+    val number = id.path.last().toLong()
+    if (number > (counters[key] ?: 0L)) {
+        counters[key] = number
+        countersDirty = true
+    }
+    return id
+}
+
 private fun Work.create(
     op: Op.Create,
     actor: String?,
@@ -62,7 +74,7 @@ private fun Work.create(
     val title = cleanTitle(n.title)
     checkPriority(n.priority)
     val parent = n.parent?.let(::resolve)
-    val id = allocate(parent)
+    val id = n.id?.let { take(it) } ?: allocate(parent)
     op.ref?.let {
         if (it.isBlank() || it in refs) invalid("ref \"$it\" is empty or used twice")
         refs[it] = id
