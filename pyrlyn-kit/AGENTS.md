@@ -17,6 +17,8 @@ does the work, one adapter module:
   from Conan; Windows); `:db-testing` holds the checks both adapters' tests run.
 - `:process`, child processes under a deadline, or long-lived ones over three pipes, over `posix_spawn` or CreateProcessW and a job object (no third-party
   library).
+- `:llm-wire` (what a program says to a language model and hears back, retries, server-sent events) and `:llm-openai` (the
+  Chat Completions wire over `:http`); `:llm-testing`, a scripted provider and a fake model server for tests.
 
 Consumers program against the interfaces, so swapping an engine never touches them.
 

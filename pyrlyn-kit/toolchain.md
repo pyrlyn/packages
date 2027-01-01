@@ -16,9 +16,9 @@
 | Package | Where | Source | Why here |
 | --- | --- | --- | --- |
 | org.jetbrains.kotlinx:kotlinx-io-core 0.9.1 | local (`:fs`, `:archive`; `:toml` tests) | https://github.com/Kotlin/kotlinx-io | `Path` in the file API; reading the toml-test files |
-| org.jetbrains.kotlinx:kotlinx-serialization-json 1.12.0 | local (`:toml`) | https://github.com/Kotlin/kotlinx.serialization | TOML values as JSON trees |
+| org.jetbrains.kotlinx:kotlinx-serialization-json 1.12.0 | local (`:toml`, `:llm-wire`) | https://github.com/Kotlin/kotlinx.serialization | TOML values as JSON trees; tool input and the JSON of the model wires |
 | com.akuleshov7:ktoml-core 0.7.1 | local (`:toml-ktoml`) | https://github.com/orchestr7/ktoml | TOML parser and writer |
-| org.jetbrains.kotlinx:kotlinx-coroutines-core 1.11.0 | local (`:http`) | https://github.com/Kotlin/kotlinx.coroutines | The `suspend` HTTP API |
+| org.jetbrains.kotlinx:kotlinx-coroutines-core 1.11.0 | local (`:http`, `:llm-wire`) | https://github.com/Kotlin/kotlinx.coroutines | The `suspend` HTTP API; a model's answer as a `Flow` |
 | io.ktor:ktor-client-core, -darwin, -curl, -winhttp 3.6.0 | local (`:http-ktor`) | https://github.com/ktorio/ktor | HTTP client and its native engines |
 | io.ktor:ktor-client-mock 3.6.0 | local (`:http-ktor` tests) | https://github.com/ktorio/ktor | HTTP tests without a network |
 | androidx.sqlite:sqlite-bundled 2.7.1 | local (`:db-room`, macOS and Linux) | https://developer.android.com/jetpack/androidx/releases/sqlite | SQLite driver with SQLite bundled; it has no mingw build (checked 2.7.1 and 2.8.0-alpha03, 2026-10-28) |

@@ -1,6 +1,6 @@
 # pyrlyn-kit
 
-Small Kotlin/Native libraries shared by several projects: command lines, status-line icons, files, archives, TOML, YAML, semver, HTTP, SQLite and child processes.
+Small Kotlin/Native libraries shared by several projects: command lines, status-line icons, files, archives, TOML, YAML, semver, HTTP, language models, SQLite and child processes.
 They started as rtok-kotlin's `libs/` and are shared so that projects read and write the same
 formats the same way.
 
@@ -26,6 +26,9 @@ formats the same way.
 | `pyrlyn.kit:archive` | `archive` | `gzipSource`, `bzip2Source`, `xzSource`, `deflateSource` (and `gzip`, `bzip2`, `deflate`, `crc32`): streaming codecs as kotlinx-io sources; `TarReader`, `TarWriter`, `ZipReader`, `ZipWriter`; `ArchiveException`. Reads archives as tar-rs and Rust zip do, with every length an archive states checked; zlib from the platform, bzip2 and liblzma linked statically from Conan |
 | `pyrlyn.kit:process` | `process` | `Command.runBounded`, `Output`, `ExitStatus`, `ProcessException`: a child with no stdin, capped output and a deadline that kills its whole tree (a process group from `posix_spawn` on POSIX, a job object on Windows, with the command line and program lookup Rust's std uses there); `Command.status` for a child that shares the terminal; `Command.spawnPipes` and `PipedChild` for a long-lived child spoken to over its stdin and stdout (a helper process, an MCP server on stdio), whose writes fail instead of raising SIGPIPE; `currentExe` |
 | `pyrlyn.kit:loopback` | `loopback` | `LoopbackServer`: an HTTP/1.1 server on 127.0.0.1 for tests, written over POSIX sockets or winsock so a reply can break framing (a lying `Content-Length`, a cut-off body) |
+| `pyrlyn.kit:llm-wire` | `llm.wire` | `ChatProvider` with `ChatRequest`, `Message`, `Content`, `ToolSpec`, and the `ChatEvent`s of an answer (`Usage`, `StopReason`), in no vendor's words; `LlmException` with its `Kind`; `RetryPolicy` and `retrying`; `SseParser` for server-sent events |
+| `pyrlyn.kit:llm-openai` | `llm.openai` | `OpenAiChat` and `OpenAiSettings`: the Chat Completions wire of OpenAI and the servers compatible with it, over `:http`; text, tool calls and usage, streamed |
+| `pyrlyn.kit:llm-testing` | `llm.testing` | For tests: `ScriptedProvider` with `Answer`, and `FakeModelServer` with `Reply`, a model server behind the `HttpClient` interface that cuts its stream at every byte |
 
 ## Use
 
