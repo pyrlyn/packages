@@ -146,6 +146,24 @@ object Codec {
             put("remote", c.remote)
         }
 
+    fun cardFromJson(o: JsonObject): Card =
+        Card(
+            id = TaskId.parse(o.string("id")),
+            title = o.string("title"),
+            status = Status.parse(o.string("status")),
+            priority = o.optInt("priority") ?: DEFAULT_PRIORITY,
+            parent = o.optString("parent")?.let(TaskId::parse),
+            assignee = o.optString("assignee"),
+            blockedBy = o.optIds("blocked_by"),
+            conflictsWith = o.optIds("conflicts_with"),
+            parallel = o.optBool("parallel") ?: false,
+            ready = o.optBool("ready") ?: false,
+            stale = o.optBool("stale") ?: false,
+            lease = (o["lease"] as? JsonObject)?.let(::leaseFromJson),
+            rev = Rev(o.string("rev")),
+            remote = o.optString("remote"),
+        )
+
     fun viewToJson(v: BoardView): JsonObject =
         buildJsonObject {
             put("seq", v.seq)
@@ -161,6 +179,13 @@ object Codec {
             }
             putJsonArray("warnings") { v.warnings.forEach { add(JsonPrimitive(it)) } }
         }
+
+    fun viewFromJson(o: JsonObject): BoardView =
+        BoardView(
+            seq = o.long("seq"),
+            columns = o.objects("columns").map { Column(Status.parse(it.string("status")), it.objects("tasks").map(::cardFromJson)) },
+            warnings = (o["warnings"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.content ?: invalid("a warning is text") },
+        )
 
     fun changeToJson(c: Change): JsonObject =
         buildJsonObject {
@@ -198,6 +223,8 @@ object Codec {
             put("reset", p.reset)
         }
 
+    fun pageFromJson(o: JsonObject) = ChangePage(o.long("seq"), o.objects("changes").map(::changeFromJson), o.optBool("reset") ?: false)
+
     fun resultToJson(r: OpResult): JsonObject =
         JsonObject(
             versionedToJson(r.task, r.lease) +
@@ -226,7 +253,7 @@ object Codec {
 
     fun writtenFromJson(o: JsonObject): Written =
         Written(
-            results = (o["results"] as? JsonArray ?: invalid("\"results\" is required")).map { resultFromJson(it as? JsonObject ?: invalid("a result is an object")) },
+            results = o.objects("results").map(::resultFromJson),
             seq = o.long("seq"),
             replayed = o.optBool("replayed") ?: false,
         )
@@ -285,6 +312,51 @@ object Codec {
                 }.let { data -> if (opIndex != null && data is JsonObject) JsonObject(data + ("op" to JsonPrimitive(opIndex))) else data },
             )
         }
+
+    /** Reads what [errorToJson] wrote, so a client throws what the board threw. */
+    fun errorFromJson(o: JsonObject): BoardException {
+        val message = o.string("message")
+        val data = o["data"] as? JsonObject ?: JsonObject(emptyMap())
+        val error =
+            when (val code = o.string("code")) {
+                "not_found" -> {
+                    BoardError.NotFound(data.string("what"))
+                }
+
+                "conflict" -> {
+                    val current = data["current"] as? JsonObject ?: invalid("a conflict needs the \"current\" task")
+                    BoardError.Conflict(
+                        Versioned(taskFromJson(current, setOf("rev", "lease")), Rev(current.string("rev"))),
+                        data.objects("fields").map { FieldClash(it.string("field"), it["base"] ?: JsonNull, it["current"] ?: JsonNull, it["requested"] ?: JsonNull) },
+                    )
+                }
+
+                "claimed" -> {
+                    BoardError.Claimed(TaskId.parse(data.string("id")), data.string("holder"), data.optLong("until")?.let(Instant::fromEpochSeconds))
+                }
+
+                "invalid" -> {
+                    BoardError.Invalid(message)
+                }
+
+                "key_reused" -> {
+                    BoardError.KeyReused(data.string("key"))
+                }
+
+                "busy" -> {
+                    BoardError.Busy(message)
+                }
+
+                "remote" -> {
+                    BoardError.Remote(message)
+                }
+
+                else -> {
+                    invalid("unknown error code \"$code\": $message")
+                }
+            }
+        return BoardException(error, data.optInt("op"))
+    }
 
     // ---- requests
 
@@ -457,6 +529,8 @@ object Codec {
     private fun JsonObject.optInt(name: String): Int? = prim(name)?.let { it.intOrNull ?: invalid("\"$name\" must be an integer") }
 
     private fun JsonObject.optBool(name: String): Boolean? = prim(name)?.let { it.booleanOrNull ?: invalid("\"$name\" must be true or false") }
+
+    private fun JsonObject.objects(name: String): List<JsonObject> = (this[name] as? JsonArray ?: invalid("\"$name\" must be a list")).map { it as? JsonObject ?: invalid("\"$name\" must list objects") }
 
     private fun JsonObject.optIds(name: String): List<TaskId> =
         when (val v = this[name]) {

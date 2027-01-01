@@ -97,6 +97,41 @@ options)` reads and replaces it. Native targets only (it needs pyrlyn-kit's `fs`
   overwrites or removes a file it could not read: it fails with `invalid` and names the file. A plan that does not
   parse or names a file outside the board is not replayed; the write fails with `invalid` and leaves it for you to check.
 
+## `:rpc`: a board over JSON-RPC 2.0
+
+`RpcServer` answers JSON-RPC 2.0 messages from any `Board`, and `BoardClient` is the same board on the other end, with
+suspend functions. Neither moves bytes: the host reads and writes the messages (lines on stdio, WebSocket text frames)
+and owns the process, the socket and who may connect.
+
+```kotlin
+val connection = RpcServer(boards = { repo -> openBoard(repo) }).connect(scope) { socket.send(it) }
+for (message in socket) connection.receive(message)
+connection.close()
+```
+
+```kotlin
+val client = BoardClient(repo = "/src/app") { socket.send(it) }   // the reader calls client.receive(message)
+val task = client.create(NewTask("Port the parser")).task
+client.watch(since = 0).collect { event -> /* WatchEvent.Changed or WatchEvent.Reset */ }
+```
+
+[`rpc/openrpc.json`](rpc/openrpc.json) describes every method, parameter, result and error, and the server answers it
+to `rpc.discover`. It comes from the method table the server uses, and a test fails when the file is out of date (its
+message holds the new document).
+
+- **Methods.** `board.snapshot`, `task.get`, `task.create`, `task.update`, `task.move`, `task.claim`, `task.release`,
+  `task.batch`, `board.changes`, `board.subscribe`, `board.unsubscribe`, `rpc.discover`. Parameters go by name; one the
+  method does not have is refused, so a misspelt `if_rev` never turns a guarded write into a plain one. `repo` names the
+  project directory, and the host decides which board that is.
+- **Errors.** A board failure keeps its stable code in `error.data.code`, next to its details (the current task of a
+  `conflict`, the holder of a `claimed`, the step `op` of a batch). `error.code` is -32001 `not_found`, -32002
+  `conflict`, -32003 `claimed`, -32004 `key_reused`, -32005 `busy`, -32006 `remote` and the standard -32602 for
+  `invalid`.
+- **Order.** Requests of one connection take effect in the order they came. Only a `board.changes` with `wait_s` (up to
+  30 seconds) is served on the side, so a long poll does not hold up the requests behind it.
+- **Changes.** `board.subscribe` sends each change as a `board.changed` notification with the `subscription` and one of
+  `change`, `reset` (the seq to go on from after reading the board again) and `error` (the subscription ended).
+
 ## `:sync`: a board and a tracker, both ways
 
 `Sync` keeps a board and the issues of one tracker the same. A tracker implements `Remote` (`list`, `get`, `create`,

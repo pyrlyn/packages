@@ -12,9 +12,10 @@ a change journal and `watch` over any store, so clients that work in parallel ne
 | --- | --- |
 | `:core` | `Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`, `BoardError`, the JSON codec (one wire schema for the CLI, MCP and JSON-RPC), the `Store` SPI and the engine |
 | `:testing` | `MemoryStore` (real lock, fault injection), `FakeClock`, the `Race` kit and `Invariants` |
+| `:rpc` | JSON-RPC 2.0 over any `Board`, without a transport: the method table, `RpcServer`, `BoardClient` and the OpenRPC document |
 | `:sync` | The `Remote` interface a tracker implements and the two-way sync run: the merge by field, the sync state, the report |
 
-Later modules (`files`, `rpc`, the trackers) are listed in `roadmap.md`. See README.md.
+Later modules (`files`, the trackers) are listed in `roadmap.md`. See README.md.
 
 ## Rules
 
@@ -22,6 +23,8 @@ Later modules (`files`, `rpc`, the trackers) are listed in `roadmap.md`. See REA
 - `./gradlew check` must pass: tests on the host's native target, ktlint and detekt.
 - Every target a consumer builds stays declared: macOS arm64, Linux x64 and arm64, Windows x64.
 - The package has no rtok imports and no platform code in `:core`; a store does the I/O.
+- `rpc/openrpc.json` is generated from the method table. When `OpenRpcTest` says it is out of date, replace it with the
+  document in the test's message, and check that the change does not break a client.
 - Every rule of the engine has a test that runs against `MemoryStore`; a rule about concurrency has a test that races
   real threads (`Race`), not one that calls the board twice in a row.
 - Input from files, JSON and other programs is untrusted: it fails with `BoardException(invalid)`, never a crash.
