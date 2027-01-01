@@ -25,12 +25,15 @@ other's work.
 | `:core` | `pyrlyn.taskboard:core` | The model (`Task`, `Status`, `TaskId`, `Rev`, `Patch`, `Op`, `Write`), the JSON codec, the `Store` SPI and the engine behind `Board`. No platform code. |
 | `:testing` | `pyrlyn.taskboard:testing` | `MemoryStore` (a real in-memory store whose lock is a real mutex), `FakeClock`, the `Race` kit |
 | `:files` | `pyrlyn.taskboard:files` | `FileStore(dir)`: a board as a folder of Markdown files. Native source sets only. |
+| `:rpc` | `pyrlyn.taskboard:rpc` | JSON-RPC 2.0 over any `Board`, without a transport: `RpcServer`, `BoardClient` and the OpenRPC document. No platform code. |
 
 A `Store` only reads, locks and writes; the engine owns every rule.
 
 ```mermaid
 flowchart LR
     clients["Clients<br/>threads, processes, agents"] --> board["Board (:core)"]
+    far["BoardClient (:rpc)"] -- "JSON-RPC 2.0, the host's transport" --> server["RpcServer (:rpc)"]
+    server --> board
     board --> spi["Store SPI"]
     spi --> mem["MemoryStore (:testing)"]
     spi --> files["FileStore (:files)"]
@@ -62,11 +65,21 @@ Network file systems are not supported. The package
 [README](../../pyrlyn-taskboard/README.md) documents the file format and its limits in
 detail.
 
+## JSON-RPC
+
+`RpcServer` serves any `Board` over JSON-RPC 2.0 and `BoardClient` is that board on the other end
+of the connection. The host moves the messages and decides who may connect. Requests of one
+connection take effect in order; a `board.changes` that waits does not hold up the others, and
+`board.subscribe` sends changes as `board.changed` notifications. A board failure keeps its
+stable code in `error.data.code`.
+
+[`openrpc.json`](../../pyrlyn-taskboard/rpc/openrpc.json) describes the methods. It is built from
+the table the server uses, and a test keeps the checked-in file equal to it.
+
 ## Planned
 
 From the package's [roadmap](../../pyrlyn-taskboard/roadmap.md), approved and not built yet:
-an `rpc` module (JSON-RPC 2.0), a `sync` module, and tracker modules for GitHub, GitLab,
-Linear and Jira.
+a `sync` module, and tracker modules for GitHub, GitLab, Linear and Jira.
 
 See also the package [AGENTS.md](../../pyrlyn-taskboard/AGENTS.md) and
 [plan](../../pyrlyn-taskboard/plan/README.md).
