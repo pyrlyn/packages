@@ -441,6 +441,8 @@ object Codec {
                     putIds("conflicts_with", op.task.conflictsWith)
                     put("parallel", op.task.parallel)
                     put("remote", op.task.remote)
+                    // For the hash of an idempotency key only: a client on the wire does not choose ids.
+                    op.task.id?.let { put("id", it.toString()) }
                 }
 
                 is Op.Update -> {

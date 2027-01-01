@@ -72,7 +72,7 @@ dependencies { implementation("pyrlyn.kit:toml-aot") }
 | [[pyrlyn-kit]] | `pyrlyn.kit:<module>`, for example `pyrlyn.kit:fs` |
 | [[pyrlyn-snapshot]] | `pyrlyn.snapshot:snapshot` |
 | [[pyrlyn-sync]] | `pyrlyn.sync:client`, `pyrlyn.sync:proto`, `pyrlyn.sync:testing` |
-| [[pyrlyn-taskboard]] | `pyrlyn.taskboard:core`, `pyrlyn.taskboard:files`, `pyrlyn.taskboard:rpc`, `pyrlyn.taskboard:testing` |
+| [[pyrlyn-taskboard]] | `pyrlyn.taskboard:core`, `pyrlyn.taskboard:files`, `pyrlyn.taskboard:rpc`, `pyrlyn.taskboard:sync`, `pyrlyn.taskboard:testing` |
 | [[pyrlyn-wasm]] | `pyrlyn.wasm:wasm`, `pyrlyn.wasm:wasm-chasm` |
 | [[pyrlyn-webgl]] | `pyrlyn.webgl:webgl`, `pyrlyn.webgl:webgl-compose`, `pyrlyn.webgl:graph` |
 
