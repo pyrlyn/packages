@@ -10,20 +10,19 @@ tags:
 ## Toolchain
 
 The root [`mise.toml`](../mise.toml) pins the tools that do not come from Gradle
-(`mise install` provides them; the file requires mise 2026.11.14 or newer):
+(`mise install` provides them; its `min_version` is the oldest mise that works, and the one CI installs):
 
 | Tool | Version | Why |
 | --- | --- | --- |
 | `java` | `temurin-21` | runs Gradle and the Kotlin/Native compiler |
-| `python` | `3.15.2` | runs Conan |
-| `uv` | `0.13.9` | installs Conan into that Python |
-| `conan` | `2.33.0` | the version `pyrlyn-kit`'s `conan.lock` files were made with |
+| `python` | `3.15.3` | runs Conan |
+| `uv` | `0.14.0` | installs Conan into that Python |
+| `conan` | `2.35.0` | installs what `pyrlyn-kit`'s `conan.lock` files pin |
 | `android-sdk` | `23.0` | command-line tools for `pyrlyn-glass`'s Android target; sets `ANDROID_HOME` |
 
 Everything else comes from the build:
 
-- Gradle from each package's wrapper: 9.8.2 in most packages, 9.7.1 in `pyrlyn-snapshot`,
-  `pyrlyn-wasm` and `pyrlyn-webgl`.
+- Gradle 9.9.4 from each package's wrapper.
 - Kotlin 2.4.21, declared in each package's root `build.gradle.kts` (in a version catalog for
   `pyrlyn-sync`). The Kotlin Gradle plugin downloads Kotlin/Native.
 - Compose Multiplatform 1.12.2 in the UI packages and `pyrlyn-webgl`.

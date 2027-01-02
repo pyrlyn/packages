@@ -44,6 +44,9 @@ one adapter module. Consumers program against the interfaces.
 | `:archive` | `archive` | Streaming codecs as kotlinx-io sources (`gzipSource`, `bzip2Source`, `xzSource`, `deflateSource`), `TarReader`, `TarWriter`, `ZipReader`, `ZipWriter`, `ArchiveException` | kotlinx-io-core, platform zlib, bzip2 and liblzma (Conan) |
 | `:process` | `process` | `Command.runBounded` (no stdin, capped output, a deadline that kills the whole process tree), `Command.status`, `Command.spawnPipes` with `PipedChild`, `currentExe` | none |
 | `:loopback` | `loopback` | `LoopbackServer`: an HTTP/1.1 server on 127.0.0.1 for tests, able to send replies that break framing | none |
+| `:llm-wire` | `llm.wire` | `ChatProvider` with `ChatRequest`, `Message`, `Content`, `ToolSpec`, and the `ChatEvent`s of an answer (`Usage`, `StopReason`), in no vendor's words; `LlmException` with its `Kind`; `RetryPolicy` and `retrying`; `SseParser` for server-sent events | kotlinx-coroutines-core, kotlinx-serialization-json |
+| `:llm-openai` | `llm.openai` | `OpenAiChat` and `OpenAiSettings`: the Chat Completions wire of OpenAI and the servers compatible with it, over `:http`; text, tool calls and usage, streamed | `:llm-wire`, `:http` |
+| `:llm-testing` | `llm.testing` | For tests: `ScriptedProvider` with `Answer`, and `FakeModelServer` with `Reply`, a model server behind the `HttpClient` interface that cuts its stream at every byte | `:llm-wire`, `:http` |
 
 The module list is the `include(...)` line of
 [`settings.gradle.kts`](../../pyrlyn-kit/settings.gradle.kts). The package
