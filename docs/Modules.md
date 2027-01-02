@@ -16,7 +16,7 @@ inside a build are listed in that note.
 | [[pyrlyn-adwaita]] | `:adwaita` | jvm, wasmJs | [[pyrlyn-glass]] |
 | [[pyrlyn-fluent]] | `:fluent` | jvm, wasmJs | [[pyrlyn-glass]] |
 | [[pyrlyn-macos]] | `:macos` | jvm, wasmJs | none |
-| [[pyrlyn-kit]] | `:cli`, `:fs`, `:toml`, `:toml-ktoml`, `:toml-aot`, `:yaml-aot`, `:semver`, `:icons`, `:http`, `:http-ktor`, `:db`, `:db-room`, `:db-native`, `:db-testing`, `:db-sqldelight`, `:archive`, `:process`, `:loopback` | macOS arm64, Linux x64 and arm64, Windows x64 | none |
+| [[pyrlyn-kit]] | `:cli`, `:fs`, `:toml`, `:toml-ktoml`, `:toml-aot`, `:yaml-aot`, `:semver`, `:icons`, `:http`, `:http-ktor`, `:db`, `:db-room`, `:db-native`, `:db-testing`, `:db-sqldelight`, `:archive`, `:process`, `:loopback`, `:llm-wire`, `:llm-openai`, `:llm-testing` | macOS arm64, Linux x64 and arm64, Windows x64 | none |
 | [[pyrlyn-snapshot]] | `:snapshot` | jvm, macOS arm64, Linux x64 and arm64, Windows x64, wasmJs | none |
 | [[pyrlyn-sync]] | `:proto`, `:client`, `:testing` | macOS arm64, Linux x64 and arm64 | [[pyrlyn-kit]] |
 | [[pyrlyn-taskboard]] | `:core`, `:testing`, `:files` | macOS arm64, Linux x64 and arm64, Windows x64 | [[pyrlyn-kit]] |
