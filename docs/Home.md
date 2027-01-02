@@ -16,6 +16,7 @@ directory is its own Gradle build that consumers include from a checkout of this
 - [[Usage]]: including a package in another Gradle build.
 - [[Build]]: toolchain, the `check` gate, dependency verification and CI.
 - [[Architecture]]: the composite-build layout and the dependencies between packages.
+- [[remaining-work|Remaining work]]: what is left across the packages, in order.
 
 ## Packages
 
