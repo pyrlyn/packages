@@ -15,7 +15,8 @@ other's work.
 - Group: `pyrlyn.taskboard`
 - Targets: macosArm64, linuxX64, linuxArm64, mingwX64
 - Depends on: kotlinx-serialization-json, kotlinx-coroutines-core and
-  `org.kotlincrypto.hash:sha2` in `:core`; [[pyrlyn-kit]] (`:fs`, `:yaml-aot`) in `:files`;
+  `org.kotlincrypto.hash:sha2` in `:core`; [[pyrlyn-kit]] (`:fs`, `:yaml-aot`) in `:files` and
+  (`:http`) in `:github`;
   [[shared-settings]] for the build
 
 ## Modules
@@ -27,6 +28,7 @@ other's work.
 | `:files` | `pyrlyn.taskboard:files` | `FileStore(dir)`: a board as a folder of Markdown files. Native source sets only. |
 | `:rpc` | `pyrlyn.taskboard:rpc` | JSON-RPC 2.0 over any `Board`, without a transport: `RpcServer`, `BoardClient` and the OpenRPC document. No platform code. |
 | `:sync` | `pyrlyn.taskboard:sync` | The `Remote` interface a tracker implements and `Sync`, the two-way merge with it. No platform code. |
+| `:github` | `pyrlyn.taskboard:github` | `GithubTracker`: the issues of a GitHub repository as a `Remote`. No platform code; the host gives the HTTP client and the token. |
 
 A `Store` only reads, locks and writes; the engine owns every rule.
 
@@ -83,12 +85,13 @@ the table the server uses, and a test keeps the checked-in file equal to it.
 sides agreed on last. A field both sides changed is settled by `prefer` (`Newer`, `Local` or
 `Remote`) and listed in the report. Issues with an id become tasks under that id, strays get the
 next free one, and a task deleted from the board closes its issue. The package
-[README](../../pyrlyn-taskboard/README.md) has every rule. No tracker implements `Remote` yet.
+[README](../../pyrlyn-taskboard/README.md) has every rule. `GithubTracker` is the first tracker; it writes
+tasks the way rtok's own board does.
 
 ## Planned
 
 From the package's [roadmap](../../pyrlyn-taskboard/roadmap.md), approved and not built yet:
-a file for the sync state, and tracker modules for GitHub, GitLab, Linear and Jira.
+a file for the sync state, and tracker modules for GitLab, Linear and Jira.
 
 See also the package [AGENTS.md](../../pyrlyn-taskboard/AGENTS.md) and
 [plan](../../pyrlyn-taskboard/plan/README.md).

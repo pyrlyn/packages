@@ -37,7 +37,7 @@ All eleven builds are checked by CI with `./gradlew check` on macOS arm64. The s
 package's plans is in its own `roadmap.md` and `ideas.md`:
 
 - [[pyrlyn-taskboard]] has approved work that is not built yet: a file for the sync state and
-  tracker modules for GitHub, GitLab, Linear and Jira.
+  tracker modules for GitLab, Linear and Jira.
 - The other packages with a roadmap file say that nothing is approved yet.
 - [[pyrlyn-snapshot]] and [[pyrlyn-webgl]] have no roadmap or plan files.
 

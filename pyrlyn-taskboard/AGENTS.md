@@ -15,8 +15,9 @@ a change journal and `watch` over any store, so clients that work in parallel ne
 | `:files` | `FileStore`: a board as a folder of Markdown files, with atomic writes, a lock and a redo log |
 | `:rpc` | JSON-RPC 2.0 over any `Board`, without a transport: the method table, `RpcServer`, `BoardClient` and the OpenRPC document |
 | `:sync` | The `Remote` interface a tracker implements and the two-way sync run: the merge by field, the sync state, the report |
+| `:github` | `GithubTracker`: the issues of a GitHub repository as a `Remote`, over `pyrlyn-kit`'s `http` |
 
-Later modules (the trackers) are listed in `roadmap.md`. See README.md.
+Later modules (the other trackers) are listed in `roadmap.md`. See README.md.
 
 ## Rules
 

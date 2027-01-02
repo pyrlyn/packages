@@ -136,7 +136,7 @@ message holds the new document).
 
 `Sync` keeps a board and the issues of one tracker the same. A tracker implements `Remote` (`list`, `get`, `create`,
 `update`, `move`); the host gives it a `SyncStore`, the file `.sync/<remote>.json` next to a board in a folder, which
-it must lock and replace in one step. No tracker and no file-backed `SyncStore` is in the package yet.
+it must lock and replace in one step. `:github` is the first tracker; no file-backed `SyncStore` is in the package yet.
 
 ```kotlin
 val report = Sync(store, remote, syncStore, BoardOptions(idPrefix = "R")).run(SyncOptions(prefer = Prefer.Newer))
@@ -161,6 +161,24 @@ report.actions; report.conflicts; report.problems                               
 - **Crashes and races.** The board's lock is not held while the tracker is asked. Each local write is one batch that
   names the `rev` the merge was decided on, and the state is saved after each task. A run that dies after creating an
   issue finds it again by its id and does not create a second one. Writes are journaled as `sync:<kind>`.
+
+## `:github`: the issues of a repository
+
+```kotlin
+val remote = GithubTracker(httpClient, "owner/name", token)     // an http.HttpClient of pyrlyn-kit
+```
+
+- **Which issues.** Those with the label `rtok` (`GithubOptions.label`), open and closed; pull requests are left out. To
+  hand an issue to the board, give it that label.
+- **How a task looks.** The title is `R12. Ship it`, and labels hold the rest, as rtok's own board writes them:
+  `rtok:R12`, `rtok:p:0` (not for priority 2), `rtok:owner:<assignee>`, `rtok:needs:R3`, `rtok:conflicts:R4`,
+  `rtok:parallel`, `rtok:in-progress`. Done closes the issue as completed, closed as not planned. All other labels stay.
+- **Not synced.** The parent, which would take one more request per issue. The report becomes a comment when the issue is
+  closed and is not read back.
+- **Access.** GitHub drops the labels of an issue made without write access and says nothing. The tracker asks for the
+  access once and creates nothing without it; otherwise every run would create the issue again.
+- **Limits.** Two writes are a second apart (`writeGap`). After GitHub refused a call for its rate, the tracker sends
+  nothing for a minute, so the rest of the run ends up in `problems` and the next run continues.
 
 Failures are one `BoardException` with a stable `code`: `not_found`, `conflict`, `claimed`, `invalid`, `key_reused`,
 `busy`, `remote`.

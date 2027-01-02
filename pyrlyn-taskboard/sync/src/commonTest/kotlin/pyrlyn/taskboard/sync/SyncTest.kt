@@ -313,7 +313,7 @@ class SyncTest {
         board.create(NewTask("a"))
         val stray = remote.open(Content("stray", "text", priority = 1))
         assertEquals(emptyList(), sync(SyncOptions(direction = Direction.Pull)).actions.filter { it.kind == Kind.TaskCreated })
-        sync()
+        assertEquals(emptyList(), sync().problems)
         assertEquals(id("T2"), remote.issues.getValue(stray.ref.url).id)
         assertEquals(stray.content, task(id("T2")).content())
         assertQuiet()

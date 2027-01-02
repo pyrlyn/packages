@@ -95,6 +95,9 @@ private class SyncRun(
     private val conflicts = mutableMapOf<TaskId, List<FieldConflict>>()
     private val problems = mutableListOf<SyncProblem>()
 
+    /** Tasks this run made from strays; they are not in the tasks it read before. */
+    private val adopted = mutableSetOf<TaskId>()
+
     private fun tasks() =
         store
             .snapshot()
@@ -107,7 +110,7 @@ private class SyncRun(
         val before = tasks()
         val issues = match(listed, before)
         if (options.direction.pull) {
-            for ((id, issue) in issues.entries.sortedBy { it.key }) if (id !in before && isNew(id, issue)) attempt(id, issue.ref.url) { import(id, issue) }
+            for ((id, issue) in issues.entries.sortedBy { it.key }) if (id !in before && id !in adopted && isNew(id, issue)) attempt(id, issue.ref.url) { import(id, issue) }
         }
         val now = if (options.dryRun) before else tasks()
         for (id in (now.keys + links.keys).sorted()) {
@@ -153,7 +156,7 @@ private class SyncRun(
     /** A stray becomes a task under the next free id. The merge that follows gives it the rest and marks the issue. */
     private fun adopt(issue: Issue): TaskId? {
         if (options.direction != Direction.Both) return null
-        val id = if (options.dryRun) null else create(issue, null)
+        val id = if (options.dryRun) null else create(issue, null).also { adopted += it }
         actions += SyncAction(SyncAction.Kind.TaskCreated, id, issue.ref.url)
         return id
     }
